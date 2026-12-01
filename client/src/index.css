@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0F0F10;
+  /* main background */
+  --color-forest: #0F261F;
+  /* secondary sections */
+  --color-panel: #1B2C2F;
+  /* cards and navbar */
+  --color-sand: #474436;
+  /* accent, borders, muted */
+  --color-night: #1A1939;
+  /* buttons, special sections */
+}
+
+body {
+  margin: 0;
+  background-color: #0F0F10;
+  color: #f3f4f6;
+  font-family: Georgia, "Times New Roman", serif;
+}
