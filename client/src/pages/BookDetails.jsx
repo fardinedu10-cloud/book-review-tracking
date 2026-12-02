@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import {
     getBook, createReview, updateReview, deleteReview,
     getReadingList, setReadingStatus, removeFromReadingList, getErrorMessage,
@@ -12,7 +13,7 @@ import ReadingStatusSelector from "../components/ReadingStatusSelector";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 
-const placeholder = "https://placehold.co/300x420/1B2C2F/ffffff?text=No+Cover";
+const placeholder = "https://placehold.co/300x420/071B2B/B9E4E8?text=No+Cover";
 
 function BookDetails() {
     const { id } = useParams();
@@ -101,35 +102,68 @@ function BookDetails() {
     };
 
     // ----- Display -----
-    if (loading) return <LoadingSpinner text="Loading book..." />;
-    if (!data) return <ErrorMessage message={error || "Book not found"} />;
+    if (loading) {
+        return (
+            <>
+                <Helmet><title>Loading book... | BRT</title></Helmet>
+                <LoadingSpinner text="Loading book..." />
+            </>
+        );
+    }
+
+    if (!data) {
+        return (
+            <>
+                <Helmet><title>Book not found | BRT</title></Helmet>
+                <ErrorMessage message={error || "Book not found"} />
+            </>
+        );
+    }
 
     const { book, reviews, averageRating, reviewCount } = data;
 
     return (
-        <div>
-            <Link to="/books" className="text-gray-400 underline">← Back to books</Link>
+        <div className="page-enter">
+            <Helmet>
+                <title>{`${book.title} by ${book.author} | Book Review Tracker`}</title>
+                <meta name="description" content={book.description.slice(0, 150)} />
+                <meta property="og:title" content={`${book.title} by ${book.author}`} />
+                {book.coverImage && <meta property="og:image" content={book.coverImage} />}
+            </Helmet>
+
+            <Link to="/books" className="group inline-flex items-center gap-2 text-sm text-snow/60 hover:text-mist transition-colors">
+                <span className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
+                Back to books
+            </Link>
+
             <ErrorMessage message={error} />
 
             {/* Book information */}
-            <div className="grid md:grid-cols-3 gap-8 mt-4">
-                <img
-                    src={book.coverImage || placeholder}
-                    alt={book.title}
-                    onError={(e) => { e.target.src = placeholder; }}
-                    className="w-full max-w-xs rounded border border-sand"
-                />
-                <div className="md:col-span-2">
-                    <h1 className="text-3xl font-bold">{book.title}</h1>
-                    <p className="text-xl text-gray-300 mb-2">by {book.author}</p>
-                    <span className="inline-block bg-sand text-sm px-2 py-0.5 rounded mr-2">{book.category}</span>
-                    {book.publishedYear && <span className="text-gray-400">Published: {book.publishedYear}</span>}
-                    <div className="my-3">
-                        <RatingStars rating={averageRating} count={reviewCount} />
-                    </div>
-                    <p className="text-gray-200 leading-relaxed">{book.description}</p>
+            <section className="card relative overflow-hidden mt-4 p-6 md:p-10 grid md:grid-cols-[300px_1fr] gap-8 md:gap-12">
+                <div className="pointer-events-none absolute -top-20 -right-20 h-72 w-72 rounded-full bg-ocean/25 blur-3xl" />
+
+                <div className="relative">
+                    <img
+                        src={book.coverImage || placeholder}
+                        alt={book.title}
+                        onError={(e) => { e.target.src = placeholder; }}
+                        className="w-full max-w-[300px] mx-auto rounded-2xl border border-mist/15 shadow-2xl shadow-black/50 transition-transform duration-500 hover:scale-[1.03] hover:-rotate-1"
+                    />
                 </div>
-            </div>
+
+                <div className="relative">
+                    <div className="flex flex-wrap gap-2">
+                        <span className="badge">{book.category}</span>
+                        {book.publishedYear && <span className="badge-muted">Published {book.publishedYear}</span>}
+                    </div>
+                    <h1 className="font-display text-3xl md:text-5xl font-bold text-white mt-4 leading-tight">{book.title}</h1>
+                    <p className="text-lg text-mist mt-2">by {book.author}</p>
+                    <div className="mt-5">
+                        <RatingStars rating={averageRating} count={reviewCount} size="text-2xl" />
+                    </div>
+                    <p className="mt-6 text-snow/80 leading-relaxed">{book.description}</p>
+                </div>
+            </section>
 
             {/* Reading tracker (normal users only) */}
             {isNormalUser && (
@@ -143,14 +177,18 @@ function BookDetails() {
             )}
 
             {/* Reviews */}
-            <h2 className="text-2xl font-bold mt-10 mb-4">Reviews ({reviewCount})</h2>
+            <div className="flex items-center gap-3 mt-14 mb-6">
+                <h2 className="font-display text-2xl md:text-3xl font-bold text-white">Reviews</h2>
+                <span className="badge">{reviewCount}</span>
+            </div>
 
             {/* Review form / your review */}
             <div className="mb-6">
                 {!user && (
-                    <p className="text-gray-400">
-                        <Link to="/login" className="underline">Login</Link> to write a review or track this book.
-                    </p>
+                    <div className="card p-6 text-center text-snow/70">
+                        <Link to="/login" className="text-mist underline underline-offset-4 hover:text-white">Login</Link>{" "}
+                        to write a review or track this book.
+                    </div>
                 )}
 
                 {isNormalUser && !myReview && <ReviewForm onSubmit={handleSubmitReview} />}
@@ -165,7 +203,10 @@ function BookDetails() {
             </div>
 
             {reviews.length === 0 ? (
-                <p className="text-gray-400">No reviews yet. Be the first to review this book.</p>
+                <div className="card py-12 text-center">
+                    <p className="text-4xl mb-2">💬</p>
+                    <p className="text-snow/60">No reviews yet. Be the first to review this book.</p>
+                </div>
             ) : (
                 <div className="space-y-4">
                     {reviews.map((review) => {

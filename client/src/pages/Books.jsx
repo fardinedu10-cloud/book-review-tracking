@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { getBooks, getErrorMessage } from "../services/api";
 import SearchBar from "../components/SearchBar";
 import BookGrid from "../components/BookGrid";
+import PageHeader from "../components/PageHeader";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 
@@ -33,9 +35,18 @@ function Books() {
     }, [search, category]);
 
     return (
-        <div>
-            <h1 className="text-3xl font-bold mb-4">All Books</h1>
-            <div className="mb-6">
+        <div className="page-enter">
+            <Helmet>
+                <title>Browse Books | BRT</title>
+                <meta
+                    name="description"
+                    content="Search and filter all books by title, author or category, and read reviews from other readers."
+                />
+            </Helmet>
+
+            <PageHeader title="All Books" subtitle="Search by title or author, or filter by category." />
+
+            <div className="mb-8">
                 <SearchBar
                     search={search}
                     setSearch={setSearch}
@@ -45,7 +56,17 @@ function Books() {
             </div>
 
             <ErrorMessage message={error} />
-            {loading ? <LoadingSpinner text="Loading books..." /> : <BookGrid books={books} />}
+
+            {loading ? (
+                <LoadingSpinner text="Loading books..." />
+            ) : (
+                <>
+                    <p className="mb-5 text-sm text-snow/50">
+                        {books.length} {books.length === 1 ? "book" : "books"} found
+                    </p>
+                    <BookGrid books={books} />
+                </>
+            )}
         </div>
     );
 }

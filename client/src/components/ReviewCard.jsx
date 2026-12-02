@@ -9,26 +9,34 @@ function timeAgo(dateString) {
 }
 
 function ReviewCard({ review, isOwner, onEdit, onDelete }) {
+    const name = review.user ? review.user.name : "Deleted user";
+
     return (
-        <div className="bg-panel border border-sand rounded p-4">
-            <div className="flex justify-between items-start gap-3">
-                <div>
-                    <p className="font-bold">{review.user ? review.user.name : "Deleted user"}</p>
-                    <RatingStars rating={review.rating} />
+        <div
+            className={`card card-hover p-5 ${isOwner ? "border-ocean/60" : ""}`}
+        >
+            <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                    <span className="w-10 h-10 rounded-full gradient-brand grid place-items-center font-bold text-abyss">
+                        {name.charAt(0).toUpperCase()}
+                    </span>
+                    <div>
+                        <p className="font-semibold text-white">
+                            {name}
+                            {isOwner && <span className="badge ml-2">You</span>}
+                        </p>
+                        <RatingStars rating={review.rating} />
+                    </div>
                 </div>
-                <span className="text-sm text-gray-400">{timeAgo(review.createdAt)}</span>
+                <span className="text-xs text-snow/50 whitespace-nowrap">{timeAgo(review.createdAt)}</span>
             </div>
 
-            <p className="mt-2 text-gray-200">"{review.comment}"</p>
+            <p className="mt-4 text-snow/85 leading-relaxed">"{review.comment}"</p>
 
             {isOwner && (
-                <div className="mt-3 flex gap-3">
-                    <button onClick={onEdit} className="bg-night border border-sand rounded px-3 py-1 hover:bg-sand">
-                        Edit
-                    </button>
-                    <button onClick={onDelete} className="bg-night border border-sand rounded px-3 py-1 hover:bg-sand">
-                        Delete
-                    </button>
+                <div className="mt-4 flex gap-3">
+                    <button onClick={onEdit} className="btn btn-ghost btn-sm">Edit</button>
+                    <button onClick={onDelete} className="btn btn-danger btn-sm">Delete</button>
                 </div>
             )}
         </div>

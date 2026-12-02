@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { getBook, createBook, updateBook, getErrorMessage } from "../services/api";
 import { CATEGORIES } from "../constants";
+import PageHeader from "../components/PageHeader";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
+
+const placeholder = "https://placehold.co/300x420/071B2B/B9E4E8?text=Cover+Preview";
 
 function BookForm() {
     const { id } = useParams(); // if there is an id in the URL, we are editing
@@ -75,55 +79,86 @@ function BookForm() {
         }
     };
 
-    if (loading) return <LoadingSpinner text="Loading book..." />;
+    const pageTitle = isEditing ? "Edit Book" : "Add New Book";
 
-    const inputClass = "w-full bg-ink border border-sand rounded px-3 py-2";
+    if (loading) {
+        return (
+            <>
+                <Helmet><title>{`${pageTitle} | BRT`}</title></Helmet>
+                <LoadingSpinner text="Loading book..." />
+            </>
+        );
+    }
 
     return (
-        <div className="max-w-xl mx-auto bg-panel border border-sand rounded p-6">
-            <h1 className="text-2xl font-bold mb-4">{isEditing ? "Edit Book" : "Add New Book"}</h1>
-            <ErrorMessage message={error} />
+        <div className="page-enter max-w-4xl mx-auto">
+            <Helmet>
+                <title>{`${pageTitle} | BRT`}</title>
+                <meta name="description" content="Add or edit a book in the library." />
+                <meta name="robots" content="noindex" />
+            </Helmet>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <PageHeader title={pageTitle} subtitle="Fill in the book details below." />
+
+            <div className="card p-6 md:p-8 grid md:grid-cols-[1fr_220px] gap-8">
                 <div>
-                    <label className="block mb-1">Title</label>
-                    <input name="title" value={form.title} onChange={handleChange} className={inputClass} />
-                </div>
-                <div>
-                    <label className="block mb-1">Author</label>
-                    <input name="author" value={form.author} onChange={handleChange} className={inputClass} />
-                </div>
-                <div>
-                    <label className="block mb-1">Description</label>
-                    <textarea name="description" rows="4" value={form.description} onChange={handleChange} className={inputClass} />
-                </div>
-                <div>
-                    <label className="block mb-1">Cover Image URL</label>
-                    <input name="coverImage" value={form.coverImage} onChange={handleChange} className={inputClass} />
-                </div>
-                <div>
-                    <label className="block mb-1">Category</label>
-                    <select name="category" value={form.category} onChange={handleChange} className={inputClass}>
-                        <option value="">Select a category</option>
-                        {CATEGORIES.map((cat) => (
-                            <option key={cat} value={cat}>{cat}</option>
-                        ))}
-                    </select>
-                </div>
-                <div>
-                    <label className="block mb-1">Published Year</label>
-                    <input name="publishedYear" type="number" value={form.publishedYear} onChange={handleChange} className={inputClass} />
+                    <ErrorMessage message={error} />
+
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        <div>
+                            <label className="label">Title</label>
+                            <input name="title" value={form.title} onChange={handleChange} className="input" />
+                        </div>
+                        <div>
+                            <label className="label">Author</label>
+                            <input name="author" value={form.author} onChange={handleChange} className="input" />
+                        </div>
+                        <div>
+                            <label className="label">Description</label>
+                            <textarea name="description" rows="4" value={form.description} onChange={handleChange} className="input" />
+                        </div>
+                        <div>
+                            <label className="label">Cover Image URL</label>
+                            <input name="coverImage" value={form.coverImage} onChange={handleChange} className="input" />
+                        </div>
+                        <div className="grid sm:grid-cols-2 gap-5">
+                            <div>
+                                <label className="label">Category</label>
+                                <select name="category" value={form.category} onChange={handleChange} className="input cursor-pointer">
+                                    <option value="">Select a category</option>
+                                    {CATEGORIES.map((cat) => (
+                                        <option key={cat} value={cat}>{cat}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="label">Published Year</label>
+                                <input name="publishedYear" type="number" value={form.publishedYear} onChange={handleChange} className="input" />
+                            </div>
+                        </div>
+
+                        <div className="flex gap-3 pt-2">
+                            <button type="submit" disabled={saving} className="btn btn-primary">
+                                {saving ? "Saving..." : isEditing ? "Update Book" : "Add Book"}
+                            </button>
+                            <button type="button" onClick={() => navigate("/admin")} className="btn btn-ghost">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
                 </div>
 
-                <div className="flex gap-3">
-                    <button type="submit" disabled={saving} className="bg-night border border-sand rounded px-5 py-2 hover:bg-sand">
-                        {saving ? "Saving..." : isEditing ? "Update Book" : "Add Book"}
-                    </button>
-                    <button type="button" onClick={() => navigate("/admin")} className="border border-sand rounded px-5 py-2 hover:bg-sand">
-                        Cancel
-                    </button>
+                {/* Live cover preview */}
+                <div className="hidden md:block">
+                    <p className="label">Cover preview</p>
+                    <img
+                        src={form.coverImage || placeholder}
+                        alt="Cover preview"
+                        onError={(e) => { e.target.src = placeholder; }}
+                        className="w-full rounded-xl border border-mist/15 shadow-xl shadow-black/40"
+                    />
                 </div>
-            </form>
+            </div>
         </div>
     );
 }

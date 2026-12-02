@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { loginUser, getErrorMessage } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import ErrorMessage from "../components/ErrorMessage";
@@ -40,41 +41,64 @@ function Login() {
     };
 
     return (
-        <div className="max-w-md mx-auto bg-panel border border-sand rounded p-6">
-            <h1 className="text-2xl font-bold mb-4">Login</h1>
-            <ErrorMessage message={error} />
+        <div className="page-enter max-w-4xl mx-auto card overflow-hidden grid md:grid-cols-2">
+            <Helmet>
+                <title>Login | BRT</title>
+                <meta name="description" content="Login to write reviews and manage your reading tracker." />
+            </Helmet>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                    <label className="block mb-1">Email</label>
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full bg-ink border border-sand rounded px-3 py-2"
-                    />
+            {/* Brand panel */}
+            <div className="hidden md:flex relative flex-col justify-between gradient-panel p-10 overflow-hidden">
+                <div className="pointer-events-none absolute -bottom-20 -right-20 h-72 w-72 rounded-full bg-mist/20 blur-3xl animate-float" />
+                <div className="relative">
+                    <p className="text-4xl">📚</p>
+                    <h2 className="font-display text-4xl font-bold text-white mt-6 leading-tight">Welcome back, reader.</h2>
+                    <p className="mt-4 text-snow/80">Pick up right where you left off.</p>
                 </div>
-                <div>
-                    <label className="block mb-1">Password</label>
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="w-full bg-ink border border-sand rounded px-3 py-2"
-                    />
-                </div>
-                <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full bg-night border border-sand rounded py-2 hover:bg-sand"
-                >
-                    {submitting ? "Logging in..." : "Login"}
-                </button>
-            </form>
+                <ul className="relative space-y-3 text-snow/90">
+                    <li>⭐ Rate and review your books</li>
+                    <li>📖 Track what you are reading</li>
+                    <li>🔖 Save books for later</li>
+                </ul>
+            </div>
 
-            <p className="mt-4 text-gray-400">
-                No account? <Link to="/register" className="underline">Register</Link>
-            </p>
+            {/* Form */}
+            <div className="p-8 md:p-10">
+                <h1 className="font-display text-3xl font-bold text-white">Login</h1>
+                <p className="text-snow/60 mt-1 mb-6">Enter your details to continue.</p>
+                <ErrorMessage message={error} />
+
+                <form onSubmit={handleSubmit} className="space-y-5">
+                    <div>
+                        <label className="label">Email</label>
+                        <input
+                            type="email"
+                            placeholder="you@example.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="input"
+                        />
+                    </div>
+                    <div>
+                        <label className="label">Password</label>
+                        <input
+                            type="password"
+                            placeholder="••••••••"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="input"
+                        />
+                    </div>
+                    <button type="submit" disabled={submitting} className="btn btn-primary w-full">
+                        {submitting ? "Logging in..." : "Login"}
+                    </button>
+                </form>
+
+                <p className="mt-6 text-sm text-snow/60">
+                    No account?{" "}
+                    <Link to="/register" className="text-mist underline underline-offset-4 hover:text-white">Register</Link>
+                </p>
+            </div>
         </div>
     );
 }

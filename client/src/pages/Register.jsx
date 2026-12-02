@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { registerUser, getErrorMessage } from "../services/api";
 import ErrorMessage from "../components/ErrorMessage";
 
@@ -41,42 +42,61 @@ function Register() {
         }
     };
 
-    const inputClass = "w-full bg-ink border border-sand rounded px-3 py-2";
-
     return (
-        <div className="max-w-md mx-auto bg-panel border border-sand rounded p-6">
-            <h1 className="text-2xl font-bold mb-4">Register</h1>
-            <ErrorMessage message={error} />
+        <div className="page-enter max-w-4xl mx-auto card overflow-hidden grid md:grid-cols-2">
+            <Helmet>
+                <title>Register | BRT</title>
+                <meta name="description" content="Create a free account to review books and track your reading." />
+            </Helmet>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                    <label className="block mb-1">Name</label>
-                    <input type="text" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+            {/* Brand panel */}
+            <div className="hidden md:flex relative flex-col justify-between gradient-panel p-10 overflow-hidden">
+                <div className="pointer-events-none absolute -bottom-20 -right-20 h-72 w-72 rounded-full bg-mist/20 blur-3xl animate-float" />
+                <div className="relative">
+                    <p className="text-4xl">✨</p>
+                    <h2 className="font-display text-4xl font-bold text-white mt-6 leading-tight">Start your reading journey.</h2>
+                    <p className="mt-4 text-snow/80">Create a free account in less than a minute.</p>
                 </div>
-                <div>
-                    <label className="block mb-1">Email</label>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
-                </div>
-                <div>
-                    <label className="block mb-1">Password</label>
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
-                </div>
-                <div>
-                    <label className="block mb-1">Confirm Password</label>
-                    <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputClass} />
-                </div>
-                <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full bg-night border border-sand rounded py-2 hover:bg-sand"
-                >
-                    {submitting ? "Creating account..." : "Register"}
-                </button>
-            </form>
+                <ul className="relative space-y-3 text-snow/90">
+                    <li>⭐ Share honest reviews</li>
+                    <li>📖 Build your reading tracker</li>
+                    <li>🔎 Discover new favourites</li>
+                </ul>
+            </div>
 
-            <p className="mt-4 text-gray-400">
-                Already have an account? <Link to="/login" className="underline">Login</Link>
-            </p>
+            {/* Form */}
+            <div className="p-8 md:p-10">
+                <h1 className="font-display text-3xl font-bold text-white">Register</h1>
+                <p className="text-snow/60 mt-1 mb-6">Create your account.</p>
+                <ErrorMessage message={error} />
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <div>
+                        <label className="label">Name</label>
+                        <input type="text" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} className="input" />
+                    </div>
+                    <div>
+                        <label className="label">Email</label>
+                        <input type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="input" />
+                    </div>
+                    <div>
+                        <label className="label">Password</label>
+                        <input type="password" placeholder="At least 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} className="input" />
+                    </div>
+                    <div>
+                        <label className="label">Confirm Password</label>
+                        <input type="password" placeholder="Repeat password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="input" />
+                    </div>
+                    <button type="submit" disabled={submitting} className="btn btn-primary w-full">
+                        {submitting ? "Creating account..." : "Register"}
+                    </button>
+                </form>
+
+                <p className="mt-6 text-sm text-snow/60">
+                    Already have an account?{" "}
+                    <Link to="/login" className="text-mist underline underline-offset-4 hover:text-white">Login</Link>
+                </p>
+            </div>
         </div>
     );
 }
